@@ -3,19 +3,23 @@ on: [workflow_dispatch]
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
 
+      - name: Install ldid
+        run: brew install ldid
+
       - name: Setup Theos
-        uses: beerpiss/theos-action@v1
-        with:
-          theos-ref: master
-          logos-ref: a62370066a97e36d59b200a9fa10c5091f5e8972
+        run: |
+          git clone --recursive https://github.com $HOME/theos
+          cd $HOME/theos/vendor/logos && git checkout a62370066a97e36d59b200a9fa10c5091f5e8972
 
       - name: Build Tweak
+        env:
+          THEOS: ${{ env.HOME }}/theos
         run: |
           make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
 
@@ -26,3 +30,4 @@ jobs:
           path: |
             packages/*.deb
             .theos/obj/*.dylib
+
