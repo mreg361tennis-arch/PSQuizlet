@@ -1,0 +1,38 @@
+name: Build PSQuizlet
+on: [workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl git unzip ldid clang llvm lld
+
+      - name: Setup Theos & iOS SDK
+        run: |
+          git clone --recursive https://github.com $HOME/theos
+          cd $HOME/theos/vendor/logos && git checkout a62370066a97e36d59b200a9fa10c5091f5e8972
+          mkdir -p $HOME/theos/sdks
+          curl -L https://github.com -o sdks.zip
+          unzip -q sdks.zip
+          cp -r sdks-master/iPhoneOS16.2.sdk $HOME/theos/sdks/
+
+      - name: Build Tweak
+        env:
+          THEOS: ${{ env.HOME }}/theos
+        run: |
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PSQuizlet-Tweak
+          path: |
+            packages/*.deb
+            .theos/obj/*.dylib
