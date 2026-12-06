@@ -9,26 +9,13 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential curl git unzip libtinfo6 libncurses6 fakeroot dpkg
-
-      - name: Setup Theos, Toolchain & iOS SDK
-        run: |
-          git clone --recursive https://github.com $HOME/theos
-          cd $HOME/theos/vendor/logos && git checkout a62370066a97e36d59b200a9fa10c5091f5e8972
-          mkdir -p $HOME/theos/toolchain/linux/iphone
-          curl -L https://github.com -o toolchain.tar.xz
-          tar -xf toolchain.tar.xz -C $HOME/theos/toolchain/linux/iphone --strip-components=1
-          mkdir -p $HOME/theos/sdks
-          curl -L https://github.com -o sdks.zip
-          unzip -q sdks.zip
-          cp -r sdks-master/iPhoneOS16.2.sdk $HOME/theos/sdks/
+      - name: Setup Theos
+        uses: theos/theos-action@v1
+        with:
+          theos-ref: master
+          logos-ref: a62370066a97e36d59b200a9fa10c5091f5e8972
 
       - name: Build Tweak
-        env:
-          THEOS: ${{ env.HOME }}/theos
         run: |
           make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
 
