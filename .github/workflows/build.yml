@@ -1,36 +1,50 @@
 
 name: Build PSQuizlet
+
 on:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: macos-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
           submodules: recursive
+          persist-credentials: false
 
       - name: Install dependencies
-        run: brew install ldid xz
+        run: |
+          brew install ldid xz
 
       - name: Setup Theos
         run: |
           git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+
           git -C "$HOME/theos/vendor/logos" checkout a62370066a97e36d59b200a9fa10c5091f5e8972
+
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
 
       - name: Install iOS 16.2 SDK
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/xybp888/iOS-SDKs.git "$RUNNER_TEMP/iOS-SDKs"
+
           git -C "$RUNNER_TEMP/iOS-SDKs" sparse-checkout set iPhoneOS16.2.sdk
+
           mkdir -p "$THEOS/sdks"
+
           cp -R "$RUNNER_TEMP/iOS-SDKs/iPhoneOS16.2.sdk" "$THEOS/sdks/"
+
+          test -d "$THEOS/sdks/iPhoneOS16.2.sdk"
 
       - name: Build Tweak
         run: |
-          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+          make clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
