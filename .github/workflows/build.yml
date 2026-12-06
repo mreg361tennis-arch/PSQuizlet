@@ -10,7 +10,7 @@ jobs:
           submodules: recursive
 
       - name: Setup Theos
-        uses: theos/theos-action@v1
+        uses: beerpiss/theos-action@v1
         with:
           theos-ref: master
           logos-ref: a62370066a97e36d59b200a9fa10c5091f5e8972
